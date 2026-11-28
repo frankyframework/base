@@ -79,7 +79,15 @@
     </mensaje>
     <mensaje>
         <llave>forgot_password_confirmation</llave>
-        <valor>Su contraseña fue enviada a su dirección de correo electrónico</valor>
+        <valor>Te enviamos por correo un enlace para elegir una nueva contraseña</valor>
+    </mensaje>
+    <mensaje>
+        <llave>forgot_password_error</llave>
+        <valor>No se pudo iniciar la recuperación de contraseña. Intenta de nuevo más tarde.</valor>
+    </mensaje>
+    <mensaje>
+        <llave>error_token_recuperacion</llave>
+        <valor>El enlace para cambiar la contraseña no es válido o ya venció.</valor>
     </mensaje>
     <mensaje>
         <llave>frm_success</llave>

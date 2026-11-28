@@ -8,6 +8,7 @@ return array
     "admin/login.php" => PROJECT_DIR."/modulos/base/controller/admin/login.php",
     "logout.php" => PROJECT_DIR."/modulos/base/controller/logout.php",
     "forgot.php" => PROJECT_DIR."/modulos/base/controller/forgot.php",
+    "reset-password.php" => PROJECT_DIR."/modulos/base/controller/resetpassword.submit.php",
     "admin/forgot.php" => PROJECT_DIR."/modulos/base/controller/admin/forgot.php",
     "contacto.submit.php" => PROJECT_DIR."/modulos/base/controller/contacto.submit.php",
     "registro/submit.users.php" => PROJECT_DIR."/modulos/base/controller/registro/submit.users.php",

@@ -79,7 +79,15 @@
     </mensaje>
     <mensaje>
         <llave>forgot_password_confirmation</llave>
-        <valor>Your password was sent to your email address</valor>
+        <valor>We emailed you a link to choose a new password</valor>
+    </mensaje>
+    <mensaje>
+        <llave>forgot_password_error</llave>
+        <valor>We could not start password recovery. Please try again later.</valor>
+    </mensaje>
+    <mensaje>
+        <llave>error_token_recuperacion</llave>
+        <valor>This password reset link is invalid or has expired.</valor>
     </mensaje>
     <mensaje>
         <llave>frm_success</llave>

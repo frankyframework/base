@@ -1,584 +1,87 @@
 {
-    "schema" :
-    {
-        "attributes":[
+    "schema": {
+        "attributes": [
             {
-                "name":"id",
-                "type":"int",
-                "length":11,
-                "null":0,
-                "auto_increment":1
+                "name": "id",
+                "type": "int",
+                "length": 11,
+                "null": 0,
+                "auto_increment": 1
             },
             {
-                "name":"php",
-                "type":"varchar",
-                "length":255,
-                "null":0
+                "name": "php",
+                "type": "varchar",
+                "length": 255,
+                "null": 0
             },
             {
-                "name":"css",
-                "type":"text",
-                "null":0
+                "name": "css",
+                "type": "text",
+                "null": 0
             },
             {
-                "name":"js",
-                "type":"text",
-                "null":0
+                "name": "js",
+                "type": "text",
+                "null": 0
             },
             {
-                "name":"jquery",
-                "type":"text",
-                "null":0
+                "name": "jquery",
+                "type": "text",
+                "null": 0
             },
             {
-                "name":"resource",
-                "type":"text",
-                "null":0
+                "name": "resource",
+                "type": "text",
+                "null": 0
             },
             {
-                "name":"constante",
-                "type":"varchar",
-                "length":100,
-                "null":0
+                "name": "constante",
+                "type": "varchar",
+                "length": 100,
+                "null": 0
             },
             {
-                "name":"url",
-                "type":"varchar",
-                "length":100,
-                "null":0
+                "name": "url",
+                "type": "varchar",
+                "length": 100,
+                "null": 0
             },
             {
-                "name":"nombre",
-                "type":"varchar",
-                "length":255,
-                "null":0
+                "name": "nombre",
+                "type": "varchar",
+                "length": 255,
+                "null": 0
             },
             {
-                "name":"ajax",
-                "type":"text",
-                "null":0
-                
+                "name": "ajax",
+                "type": "text",
+                "null": 0
             },
             {
-                "name":"status",
-                "type":"int",
-                "length":1,
-                "default":1,
-                "null":0
+                "name": "status",
+                "type": "int",
+                "length": 1,
+                "default": 1,
+                "null": 0
             },
             {
-                "name":"editable",
-                "type":"int",
-                "length":1,
-                "default":1,
-                "null":0
+                "name": "editable",
+                "type": "int",
+                "length": 1,
+                "default": 1,
+                "null": 0
             },
             {
-                "name":"modulo",
-                "type":"varchar",
-                "length":255,
-                "null":0
+                "name": "modulo",
+                "type": "varchar",
+                "length": 255,
+                "null": 0
             }
-
         ],
-        "config":{
-            "primary":"id",
-            "engine":"InnoDB"
+        "config": {
+            "primary": "id",
+            "engine": "InnoDB"
         }
-    }
-    ,
-    "data":[
-        {
-            "php":"home.php",
-            "css":"",
-            "js":"",
-            "jquery":["flexslider"],
-            "resource":"",
-            "constante":"HOME",
-            "url":"home",
-            "nombre":"Inicio",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"404.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"",
-            "constante":"ERR_404",
-            "url":"404/",
-            "nombre":"404",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/frmlogin.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"",
-            "constante":"LOGIN_ADMIN",
-            "url":"admin/login/",
-            "nombre":"Iniciar sesion",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/frmforgot.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"",
-            "constante":"FORGOT_ADMIN",
-            "url":"admin/forgot/",
-            "nombre":"Olvido su contraseña",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"contactanos.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"",
-            "constante":"CONTACTANOS",
-            "url":"contactanos/",
-            "nombre":"Contactanos",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/index.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"admin_dashboard",
-            "constante":"ADMIN",
-            "url":"admin/",
-            "nombre":"Administracion",
-            "ajax":["base/ajax.common.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/users/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_otros_usuarios",
-            "constante":"LISTA_OPERADORES",
-            "url":"admin/operadores/",
-            "nombre":"Usuarios",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/users/form.users.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"administrar_otros_usuarios",
-            "constante":"FRM_OPERADORES",
-            "url":"admin/operadores/frm/",
-            "nombre":"Alta de usuarios",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"registro/form.users.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"",
-            "constante":"REGISTRO",
-            "url":"registro/",
-            "nombre":"Registro de usuarios",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/users/form.pass.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"administrar_otra_contrasena",
-            "constante":"FRM_PASS_OPERADORES",
-            "url":"admin/operadores/cambiar-contrasena/",
-            "nombre":"Cambiar contraseña",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/mailing/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_mailing",
-            "constante":"MAILING",
-            "url":"admin/mailing/",
-            "nombre":"Newsletter",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/contacto/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_contactanos",
-            "constante":"CONTACTOS_LIST",
-            "url":"admin/contactanos/",
-            "nombre":"Contactanos",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-       
-        {
-            "php":"admin/template_email/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_template_de_mailings",
-            "constante":"LISTA_EMAIL_TEMPLATE",
-            "url":"admin/email-template/",
-            "nombre":"Transaccionales",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/template_email/form.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"administrar_template_de_mailings",
-            "constante":"FRM_EMAIL_TEMPLATE",
-            "url":"admin/email-template/frm/",
-            "nombre":"Alta de transaccionales",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/cms/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_template_de_cms",
-            "constante":"LISTA_CMS_TEMPLATE",
-            "url":"admin/cms/",
-            "nombre":"CMS",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/cms/form.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate","flexslider"],
-            "resource":"administrar_template_de_cms",
-            "constante":"FRM_CMS_TEMPLATE",
-            "url":"admin/cms/frm/",
-            "nombre":"Alta CMS",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"cms.php",
-            "css":"",
-            "js":"",
-            "jquery":["flexslider"],
-            "resource":"",
-            "constante":"CMS",
-            "url":"cms/",
-            "nombre":"CMS",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"gracias.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"",
-            "constante":"GRACIAS",
-            "url":"gracias/",
-            "nombre":"Gracias",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/url_internacional/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_urlinternacional",
-            "constante":"ADMIN_URL_INTERNACIONAL",
-            "url":"admin/url-internacional/",
-            "nombre":"URL internacional",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/url_internacional/form.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"administrar_urlinternacional",
-            "constante":"FRM_URL_INTERNACIONAL",
-            "url":"admin/url-internacional/frm/",
-            "nombre":"Alta de URL internacional",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/core_config/form.php",
-            "css":"",
-            "js":"",
-            "jquery":["jquery-validate"],
-            "resource":"administrar_core_sistem",
-            "constante":"ADMIN_CORE_CONFIG",
-            "url":"admin/core-config/",
-            "nombre":"Administracion de sistema",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/core_config/form.php",
-            "css":"",
-            "js":"",
-            "jquery":["jquery-validate"],
-            "resource":"administrar_core_sistem",
-            "constante":"ADMIN_CORE_CONFIG_SECCION",
-            "url":"admin/core-config/[seccion]/",
-            "nombre":"Administracion de sistema",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"mi-cuenta/devices/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_devices",
-            "constante":"ADMIN_DEVICES",
-            "url":"mi-cuenta/devices/",
-            "nombre":"Administracion de dispositivos",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-
-        {
-            "php":"frmlogin.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"",
-            "constante":"LOGIN",
-            "url":"login/",
-            "nombre":"Iniciar sesion",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"frmforgot.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"",
-            "constante":"FORGOT",
-            "url":"forgot/",
-            "nombre":"Olvido su contraseña",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"mi-cuenta/index.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"mi_cuenta_dashboard",
-            "constante":"MI_CUENTA",
-            "url":"mi-cuenta/",
-            "nombre":"Mi Cuenta",
-            "ajax":["base/ajax.common.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"mi-cuenta/users/form.users.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"administrar_mi_usuario",
-            "constante":"FRM_MIS_DATOS",
-            "url":"mi-cuenta/operadores/frm/",
-            "nombre":"Editar mis datos personales",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"mi-cuenta/users/form.pass.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"administrar_mi_contrasena",
-            "constante":"FRM_MY_PASSWORD",
-            "url":"mi-cuenta/cambiar-mi-contrasena/",
-            "nombre":"Cambiar mi contraseña",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"mi-cuenta/users/form.delete.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate"],
-            "resource":"eliminar_mi_perfil",
-            "constante":"FRM_ELIMINAR_USER",
-            "url":"mi-cuenta/eliminar-mi-cuenta/",
-            "nombre":"Eliminar cuenta",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"mi-cuenta/users/avatar.php",
-            "css":"",
-            "js":"",
-            "jquery":"",
-            "resource":"administrar_mi_usuario",
-            "constante":"ADMIN_AVATAR",
-            "url":"mi-cuenta/avatar/",
-            "nombre":"Administracion de avatar",
-            "ajax":["base/ajax.common.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/roles/lista.php",
-            "css":"",
-            "js":"",
-            "jquery":[],
-            "resource":"admin_role",
-            "constante":"LISTA_ROLES",
-            "url":"admin/roles/",
-            "nombre":"Roles",
-            "ajax":["base/ajax.admin.js"],
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-            "php":"admin/roles/form.php",
-            "css":"",
-            "js":[],
-            "jquery":["jquery-validate","jstree"],
-            "resource":"admin_role",
-            "constante":"FRM_ROLES",
-            "url":"admin/roles/frm/",
-            "nombre":"Alta de roles",
-            "ajax":"",
-            "status":1,
-            "editable":1,
-            "modulo":"base"
-        },
-        {
-        "php":"admin/bloque/lista.php",
-        "css":"",
-        "js":"",
-        "jquery":"",
-        "resource":"administrar_template_de_bloque",
-        "constante":"LISTA_CMS_BLOQUE",
-        "url":"admin/bloque/",
-        "nombre":"Bloques",
-        "ajax":["base/ajax.admin.js"],
-        "status":1,
-        "editable":1,
-        "modulo":"base"
     },
-    {
-        "php":"admin/bloque/form.php",
-        "css":"",
-        "js":[],
-        "jquery":["jquery-validate","flexslider"],
-        "resource":"administrar_template_de_bloque",
-        "constante":"FRM_CMS_BLOQUE",
-        "url":"admin/bloque/frm/",
-        "nombre":"Alta de bloques",
-        "ajax":"",
-        "status":1,
-        "editable":1,
-        "modulo":"base"
-    },
-    {
-        "php":"admin/media/ftp.php",
-        "css":[],
-        "js":[],
-        "jquery":["jquery-validate"],
-        "resource":"administrar_media_gallery",
-        "constante":"MEDIA_GALLERY",
-        "url":"admin/media/",
-        "nombre":"Media Gallery",
-        "ajax":["base/ajax.ftp.js"],
-        "status":1,
-        "editable":1,
-        "modulo":"base"
-    }
-    ]
+    "data": []
 }

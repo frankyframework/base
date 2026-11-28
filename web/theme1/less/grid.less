@@ -32,6 +32,16 @@ form { float: left; width: 100%; }
 .form-group.form-inline span { position: absolute; }
 .form-group.form-inline .btn { display: inline-block !important; display: inline; }
 .form-group.form-inline form { display: inline-block !important; display: inline; width: auto !important; float: none !important; white-space: nowrap; }
+.password-strength-container { display: flex; align-items: center; gap: 10px; width: 100%; margin: 7px 0 14px; }
+.password-strength { clear: both; box-sizing: border-box; flex: 1 1 auto; width: auto; height: 6px; margin: 0; overflow: hidden; border-radius: 6px; background: #e2e7ed; }
+.password-strength > span { display: block; width: 0; height: 100%; border-radius: inherit; background: #9aa5b1; transition: width .2s ease, background-color .2s ease; }
+.password-strength-container.is-weak .password-strength > span { background: #dc5360; }
+.password-strength-container.is-medium .password-strength > span { background: #e5a52e; }
+.password-strength-container.is-strong .password-strength > span { background: #2c9b70; }
+.password-strength-label { flex: 0 0 78px; color: #788391; font-size: 11px; text-align: right; }
+.password-strength-container.is-weak .password-strength-label { color: #dc5360; }
+.password-strength-container.is-medium .password-strength-label { color: #bd8115; }
+.password-strength-container.is-strong .password-strength-label { color: #2c9b70; }
 
 .ul_nav li input.input_buscador { padding: 3px 1% !important; }
 

@@ -1,0 +1,11 @@
+{
+    "table": "avatares",
+    "data": [
+        {
+            "id_user": 1,
+            "name": "gravatar",
+            "url": "https://www.gravatar.com/avatar/d15d103f43c648abf5af15d2a6b8fcdf",
+            "status": 0
+        }
+    ]
+}

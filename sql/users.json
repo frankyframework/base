@@ -1,104 +1,84 @@
 {
-    "schema" :
-    {
-        "attributes":[
+    "schema": {
+        "attributes": [
             {
-                "name":"id",
-                "type":"int",
-                "length":11,
-                "null":0,
-                "auto_increment":1
+                "name": "id",
+                "type": "int",
+                "length": 11,
+                "null": 0,
+                "auto_increment": 1
             },
             {
-                "name":"contrasena",
-                "type":"varchar",
-                "length":255,
-                "null":0
+                "name": "contrasena",
+                "type": "varchar",
+                "length": 255,
+                "null": 0
             },
             {
-                "name":"email",
-                "type":"varchar",
-                "length":255,
-                "null":0
-            },  
-            {
-                "name":"role",
-                "type":"int",
-                "length":5,
-                "null":0,
-                "default":0
-                
+                "name": "email",
+                "type": "varchar",
+                "length": 255,
+                "null": 0
             },
             {
-                "name":"fecha",
-                "type":"datetime",
-                "null":0
+                "name": "role",
+                "type": "int",
+                "length": 5,
+                "null": 0,
+                "default": 0
             },
             {
-                "name":"ultimoAcceso",
-                "type":"datetime",
-                "null":1
+                "name": "fecha",
+                "type": "datetime",
+                "null": 0
             },
             {
-                "name":"nombre",
-                "type":"varchar",
-                "length":255,
-                "null":0
+                "name": "ultimoAcceso",
+                "type": "datetime",
+                "null": 1
             },
             {
-                "name":"fecha_nacimiento",
-                "type":"date",
-                "null":0
+                "name": "nombre",
+                "type": "varchar",
+                "length": 255,
+                "null": 0
             },
             {
-                "name":"sexo",
-                "type":"char",
-                "length":1,
-                "null":0
+                "name": "fecha_nacimiento",
+                "type": "date",
+                "null": 0
             },
             {
-                "name":"telefono",
-                "type":"varchar",
-                "length":10,
-                "null":1
+                "name": "sexo",
+                "type": "char",
+                "length": 1,
+                "null": 0
             },
             {
-                "name":"verificado",
-                "type":"int",
-                "length":1,
-                "null":0,
-                "default":0
-                
+                "name": "telefono",
+                "type": "varchar",
+                "length": 10,
+                "null": 1
             },
             {
-                "name":"status",
-                "type":"int",
-                "length":1,
-                "null":0,
-                "default":1 
+                "name": "verificado",
+                "type": "int",
+                "length": 1,
+                "null": 0,
+                "default": 0
+            },
+            {
+                "name": "status",
+                "type": "int",
+                "length": 1,
+                "null": 0,
+                "default": 1
             }
         ],
-        "config":{
-            "primary":"id",
-            "engine":"InnoDB"
+        "config": {
+            "primary": "id",
+            "engine": "InnoDB"
         }
-    }
-    ,
-    "data":[
-        {
-            "id" : 1,
-            "contrasena":"$2y$10$CNbel8AlnA4DguuITxg6iORkp5uBxZe47FiOJCNu6.Soeqv6lAEDW",
-            "email":"ussiel@gmail.com",
-            "role":"1",
-            "fecha":"0000-00-00",
-            "ultimoAcceso":"0000-00-00 00:00:00",
-            "nombre":"Ussiel",
-            "fecha_nacimiento": "0000-00-00",
-            "sexo":"h",
-            "telefono":"",
-            "verificado": "1"
-        }
-    ]
+    },
+    "data": []
 }
-
-

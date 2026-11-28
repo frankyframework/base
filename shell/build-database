@@ -1,0 +1,391 @@
+<?php
+use Franky\Core\validaciones;
+
+ini_set('memory_limit', '-1');
+ini_set('display_errors', 1);
+
+class BuildDatabase
+{
+    private $pdo;
+
+    public function __construct()
+    {
+        $database = include PROJECT_DIR.'/configure/databases.php';
+        $config = isset($database['conexion_bd']) ? $database['conexion_bd'] : null;
+
+        if (!$config) {
+            throw new Exception('No existe la configuracion conexion_bd');
+        }
+
+        $dsn = 'mysql:host='.$config['host'].';dbname='.$config['basedatos'].';charset=utf8';
+        $this->pdo = new PDO($dsn, $config['usuario'], $config['password'], array(
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8'
+        ));
+    }
+
+    public function quoteIdentifier($identifier)
+    {
+        return '`'.str_replace('`', '``', $identifier).'`';
+    }
+
+    public function executeSQL($sql)
+    {
+        $this->pdo->exec($sql);
+    }
+
+    public function tableExists($table)
+    {
+        $statement = $this->pdo->prepare('SHOW TABLES LIKE ?');
+        $statement->execute(array($table));
+        return (bool) $statement->fetchColumn();
+    }
+
+    public function createVersionTable()
+    {
+        $this->executeSQL("CREATE TABLE IF NOT EXISTS `franky_data_version` (
+            `module` varchar(255) NOT NULL,
+            `version` varchar(32) NOT NULL,
+            `installed_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`module`,`version`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci");
+    }
+
+    public function createTable($module, $table, $schema)
+    {
+        $attributes = isset($schema['attributes']) ? $schema['attributes'] : array();
+        $config = isset($schema['config']) ? $schema['config'] : array();
+
+        if (empty($attributes)) {
+            return false;
+        }
+
+        $sql = 'CREATE TABLE '.$this->quoteIdentifier($table).' (';
+        $columns = array();
+
+        foreach ($attributes as $attribute) {
+            $columns[] = $this->columnDefinition($attribute);
+        }
+
+        $sql .= implode(', ', $columns);
+
+        if (isset($config['primary'])) {
+            $primary = is_array($config['primary']) ? $config['primary'] : array($config['primary']);
+            $sql .= ', PRIMARY KEY ('.implode(', ', array_map(array($this, 'quoteIdentifier'), $primary)).')';
+        }
+
+        $engine = isset($config['engine']) ? $config['engine'] : 'InnoDB';
+        $sql .= ') ENGINE='.$engine.' DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci';
+
+        $this->executeSQL($sql);
+        shellFontColor('[*] Creada tabla '.$table, 'default');
+        return true;
+    }
+
+    private function columnDefinition($attribute)
+    {
+        $type = strtolower($attribute['type']);
+        $length = isset($attribute['length']) ? '('.$attribute['length'].')' : '';
+
+        $sql = $this->quoteIdentifier($attribute['name']).' '.$type.$length.' ';
+
+        if (in_array($type, array('varchar', 'text', 'char'), true)) {
+            $sql .= 'COLLATE utf8_unicode_ci ';
+        }
+
+        if (array_key_exists('default', $attribute)) {
+            $default = $attribute['default'];
+            if (strtoupper((string) $default) === 'CURRENT_TIMESTAMP') {
+                $sql .= 'DEFAULT CURRENT_TIMESTAMP ';
+            } elseif (is_numeric($default) || in_array($default, array('NULL', null), true)) {
+                $sql .= 'DEFAULT '.($default === null || strtoupper((string) $default) === 'NULL' ? 'NULL' : $default).' ';
+            } else {
+                $sql .= 'DEFAULT '.$this->pdo->quote((string) $default).' ';
+            }
+        }
+
+        $sql .= (isset($attribute['null']) && $attribute['null'] == 1) ? 'NULL ' : 'NOT NULL ';
+
+        if (isset($attribute['auto_increment']) && $attribute['auto_increment'] == 1) {
+            $sql .= 'AUTO_INCREMENT ';
+        }
+
+        return trim($sql);
+    }
+
+    public function reconcileTable($module, $table, $schema)
+    {
+        if (!$this->tableExists($table)) {
+            $this->createTable($module, $table, $schema);
+            return;
+        }
+
+        $statement = $this->pdo->query('SHOW COLUMNS FROM '.$this->quoteIdentifier($table));
+        $existing = array();
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $column) {
+            $existing[strtolower($column['Field'])] = $column;
+        }
+
+        $attributes = isset($schema['attributes']) ? $schema['attributes'] : array();
+        foreach ($attributes as $attribute) {
+            $name = strtolower($attribute['name']);
+            if (!isset($existing[$name])) {
+                $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).
+                    ' ADD COLUMN '.$this->columnDefinition($attribute));
+                shellFontColor('[*] Agregada columna '.$table.'.'.$attribute['name'], 'amarillo');
+                continue;
+            }
+
+            $wantedType = strtolower($attribute['type']).(isset($attribute['length']) ? '('.$attribute['length'].')' : '');
+            $currentType = strtolower($existing[$name]['Type']);
+            $wantedBaseType = strtolower($attribute['type']);
+            $currentBaseType = preg_replace('/\(.*/', '', $currentType);
+
+            $typeMatches = isset($attribute['length'])
+                ? ($currentType === $wantedType)
+                : ($currentBaseType === $wantedBaseType);
+
+            if (in_array($wantedBaseType, array('int', 'tinyint', 'smallint', 'mediumint', 'bigint'), true)) {
+                $typeMatches = ($currentBaseType === $wantedBaseType);
+            }
+
+            if (in_array($wantedBaseType, array('text', 'float'), true)) {
+                $typeMatches = ($currentBaseType === $wantedBaseType);
+            }
+
+            $wantedNull = isset($attribute['null']) && $attribute['null'] == 1 ? 'YES' : 'NO';
+            $wantedExtra = isset($attribute['auto_increment']) && $attribute['auto_increment'] == 1 ? 'auto_increment' : '';
+
+            $changed = (!$typeMatches
+                || strtoupper($existing[$name]['Null']) !== $wantedNull
+                || strtolower($existing[$name]['Extra']) !== $wantedExtra);
+
+            if ($changed) {
+                $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).
+                    ' MODIFY COLUMN '.$this->columnDefinition($attribute));
+                shellFontColor('[*] Ajustada columna '.$table.'.'.$attribute['name'], 'amarillo');
+            }
+        }
+
+        $config = isset($schema['config']) ? $schema['config'] : array();
+        if (isset($config['engine'])) {
+            $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).' ENGINE='.$config['engine']);
+        }
+
+        if (isset($config['primary'])) {
+            $primary = is_array($config['primary']) ? $config['primary'] : array($config['primary']);
+            $this->ensurePrimaryKey($table, $primary);
+        }
+    }
+
+    private function ensurePrimaryKey($table, $primary)
+    {
+        $statement = $this->pdo->query('SHOW INDEX FROM '.$this->quoteIdentifier($table).
+            " WHERE Key_name = 'PRIMARY'");
+        $indexes = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        $columns = array();
+        foreach ($indexes as $index) {
+            $columns[$index['Seq_in_index']] = $index['Column_name'];
+        }
+        ksort($columns);
+        $columns = array_values($columns);
+
+        if ($columns !== $primary) {
+            if (!empty($columns)) {
+                $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).' DROP PRIMARY KEY');
+            }
+            $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).
+                ' ADD PRIMARY KEY ('.implode(', ', array_map(array($this, 'quoteIdentifier'), $primary)).')');
+        }
+    }
+
+    public function isDataVersionInstalled($module, $version)
+    {
+        $statement = $this->pdo->prepare('SELECT 1 FROM `franky_data_version` WHERE `module` = ? AND `version` = ?');
+        $statement->execute(array($module, $version));
+        return (bool) $statement->fetchColumn();
+    }
+
+    public function installDataVersion($module, $version)
+    {
+        $directory = PROJECT_DIR.'/modulos/'.$module.'/sql/'.$version;
+        if (!is_dir($directory)) {
+            return;
+        }
+
+        $this->pdo->beginTransaction();
+
+        try {
+            foreach (glob($directory.'/*.json') as $file) {
+                $definition = json_decode(file_get_contents($file), true);
+                if (!is_array($definition) || empty($definition['data']) || !is_array($definition['data'])) {
+                    continue;
+                }
+
+                $table = isset($definition['table']) ? $definition['table'] : pathinfo($file, PATHINFO_FILENAME);
+                if (!$this->tableExists($table)) {
+                    throw new Exception('No existe la tabla '.$table.' para data '.$version);
+                }
+
+                foreach ($definition['data'] as $row) {
+                    if (!is_array($row) || empty($row)) {
+                        continue;
+                    }
+
+                    $columns = array();
+                    $values = array();
+                    foreach ($row as $column => $value) {
+                        $columns[] = $this->quoteIdentifier($column);
+                        if (is_array($value)) {
+                            $values[] = $this->pdo->quote(json_encode($value));
+                        } elseif (is_null($value)) {
+                            $values[] = 'NULL';
+                        } else {
+                            $values[] = $this->pdo->quote((string) $value);
+                        }
+                    }
+
+                    $sql = 'INSERT INTO '.$this->quoteIdentifier($table).' ('.implode(', ', $columns).') VALUES ('.implode(', ', $values).')';
+                    $this->executeSQL($sql);
+                }
+            }
+
+            $statement = $this->pdo->prepare('INSERT INTO `franky_data_version` (`module`,`version`) VALUES (?, ?)');
+            $statement->execute(array($module, $version));
+            $this->pdo->commit();
+            shellFontColor('[*] Instalada data '.$module.' '.$version, 'verde');
+        } catch (Exception $exception) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    public function reconcileForeignKeys($table, $schema)
+    {
+        $config = isset($schema['config']) ? $schema['config'] : array();
+        if (!isset($config['keys']) || !is_array($config['keys'])) {
+            return;
+        }
+
+        $number = 1;
+        foreach ($config['keys'] as $foreignTable => $key) {
+            $constraint = $table.'_ibfk_'.$number;
+            $this->ensureForeignKey($table, $foreignTable, $key, $constraint);
+            $number++;
+        }
+    }
+
+    private function ensureForeignKey($table, $foreignTable, $key, $constraint)
+    {
+        if (!$this->tableExists($foreignTable) || !$this->tableExists($table)) {
+            shellFontColor('[=] FK pendiente: '.$table.' -> '.$foreignTable, 'amarillo');
+            return;
+        }
+
+        $statement = $this->pdo->prepare("SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS
+            WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'FOREIGN KEY'");
+        $statement->execute(array($table));
+        $existingConstraints = $statement->fetchAll(PDO::FETCH_COLUMN);
+
+        if (in_array($constraint, $existingConstraints, true)) {
+            return;
+        }
+
+        $localColumn = $this->quoteIdentifier($key['local']);
+        $foreignColumn = $this->quoteIdentifier($key['foreing']);
+
+        try {
+            $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).
+                ' ADD CONSTRAINT '.$this->quoteIdentifier($constraint).
+                ' FOREIGN KEY ('.$localColumn.')'.
+                ' REFERENCES '.$this->quoteIdentifier($foreignTable).' ('.$foreignColumn.')'.
+                ' ON DELETE '.$key['delete'].' ON UPDATE '.$key['update']);
+            shellFontColor('[*] Agregada FK '.$table.' -> '.$foreignTable, 'verde');
+        } catch (Exception $exception) {
+            shellFontColor('[error] FK '.$table.' -> '.$foreignTable.': '.$exception->getMessage(), 'rojo');
+        }
+    }
+}
+
+$modulo = $MyRequest->getRequest('modulo');
+$tabla = $MyRequest->getRequest('tabla');
+
+if (empty($modulo)) {
+    $modulo = '*';
+}
+
+$help = helpShell(array(
+    array('var' => 'modulo', 'required' => false, 'description' => 'nombre del modulo; omitelo o usa * para todos'),
+    array('var' => 'tabla', 'required' => false, 'description' => 'nombre de una tabla especifica')
+));
+
+if ($modulo != '*' && !file_exists(PROJECT_DIR.'/modulos/'.$modulo)) {
+    echo "\t".shellFontColor('[error] El modulo '.$modulo.' no existe', 'rojo')."\n";
+    exit;
+}
+
+try {
+    $builder = new BuildDatabase();
+    $builder->createVersionTable();
+
+    $modulos = $modulo == '*' ? getModulos('DESC') : array($modulo);
+    foreach ($modulos as $module) {
+        $sqlDirectory = PROJECT_DIR.'/modulos/'.$module.'/sql';
+        if (!is_dir($sqlDirectory)) {
+            continue;
+        }
+
+        shellFontColor('[modulo] '.$module, 'azul');
+
+        foreach (glob($sqlDirectory.'/*.json') as $file) {
+            $table = pathinfo($file, PATHINFO_FILENAME);
+            if (!empty($tabla) && $tabla != $table) {
+                continue;
+            }
+
+            $definition = json_decode(file_get_contents($file), true);
+            if (!is_array($definition) || empty($definition['schema'])) {
+                continue;
+            }
+
+            $builder->reconcileTable($module, $table, $definition['schema']);
+        }
+
+        foreach (glob($sqlDirectory.'/*', GLOB_ONLYDIR) as $versionDirectory) {
+            $version = basename($versionDirectory);
+            if (!preg_match('/^[0-9]+(?:\.[0-9]+)*$/', $version)) {
+                continue;
+            }
+            if (!$builder->isDataVersionInstalled($module, $version)) {
+                $builder->installDataVersion($module, $version);
+            } else {
+                shellFontColor('[=] Data '.$module.' '.$version.' ya instalada', 'azul');
+            }
+        }
+    }
+
+    foreach ($modulos as $module) {
+        $sqlDirectory = PROJECT_DIR.'/modulos/'.$module.'/sql';
+        if (!is_dir($sqlDirectory)) {
+            continue;
+        }
+
+        foreach (glob($sqlDirectory.'/*.json') as $file) {
+            $table = pathinfo($file, PATHINFO_FILENAME);
+
+            $definition = json_decode(file_get_contents($file), true);
+            if (!is_array($definition) || empty($definition['schema'])) {
+                continue;
+            }
+
+            $builder->reconcileForeignKeys($table, $definition['schema']);
+        }
+    }
+} catch (Exception $exception) {
+    shellFontColor('[error] '.$exception->getMessage(), 'rojo')."\n";
+    exit(1);
+}
+?>

@@ -1,0 +1,42 @@
+<?php
+ini_set('memory_limit', '-1');
+ini_set('display_errors', 1);
+
+global $argv;
+
+shellFontColor('[deploy] Iniciando despliegue', 'azul');
+
+$frankyCli = PROJECT_DIR.'/bin/franky';
+$phpBinary = defined('PHP_BINARY') ? PHP_BINARY : 'php';
+
+shellFontColor('[deploy] Ejecutando base:build-database', 'azul');
+$buildCommand = escapeshellarg($phpBinary).' '.escapeshellarg($frankyCli).' base:build-database';
+
+foreach (is_array($argv) ? $argv : array() as $argument) {
+    if (strpos($argument, 'modulo=') === 0 || strpos($argument, 'tabla=') === 0) {
+        $buildCommand .= ' '.escapeshellarg($argument);
+    }
+}
+
+passthru($buildCommand, $buildCode);
+
+if ($buildCode !== 0) {
+    shellFontColor('[error] Falló base:build-database (código '.$buildCode.')', 'rojo');
+    exit($buildCode);
+}
+
+$staticCommand = escapeshellarg($phpBinary).' '.escapeshellarg($frankyCli).' base:staticdeploy';
+if (is_array($argv) && in_array('--verbose', $argv, true)) {
+    $staticCommand .= ' --verbose';
+}
+
+shellFontColor('[deploy] Ejecutando base:staticdeploy', 'azul');
+passthru($staticCommand, $staticCode);
+
+if ($staticCode !== 0) {
+    shellFontColor('[error] Falló base:staticdeploy (código '.$staticCode.')', 'rojo');
+    exit($staticCode);
+}
+
+shellFontColor('[success] Despliegue completado.', 'verde');
+?>

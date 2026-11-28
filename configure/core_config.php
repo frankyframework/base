@@ -271,6 +271,12 @@ return array(
                               'data' => ['6' => '6 caracteres','7' => '7 caracteres','8' => '8 caracteres','9' => '9 caracteres','10' => '10 caracteres','11' => '11 caracteres','12' => '12 caracteres','13' => '13 caracteres'],
                               'value' => '6'
                             ),
+                            array('path' => 'base/user/password-reset-expiration',
+                                    'type' => 'text',
+                                    'label' => 'Vigencia del enlace para cambiar contraseña (minutos)',
+                                    'validation' => array('required' => true, 'numeric' => true),
+                                    'value' => '60'
+                            ),
                             array('path' => 'base/user/passwordlevel',
                                     'type' => 'select',
                                     'label' => 'Nivel de seguridad',
@@ -318,14 +324,14 @@ return array(
                                     'label' => 'Template para recuperar contraseña',
                                     'validation' => array('required' => true),
                                     'data' => getTemplatesEmail(),
-                                    'value' => '1'
+                                    'value' => '4'
                             ),
                             array('path' => 'base/user/email-template-forgotadmin',
                                     'type' => 'select',
                                     'label' => 'Template para recuperar contraseña de administraador',
                                     'validation' => array('required' => true),
                                     'data' => getTemplatesEmail(),
-                                    'value' => '1'
+                                    'value' => '4'
                             ),
                             array('path' => 'base/user/default-role',
                             'type' => 'select',

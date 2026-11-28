@@ -309,6 +309,24 @@ function getToken($name)
      return $token;
 }
 
+function base_passwordResetExpirationMinutes()
+{
+    $minutes = (int) getCoreConfig('base/user/password-reset-expiration');
+    if ($minutes < 1) {
+        $minutes = 60;
+    }
+    return min($minutes, 10080);
+}
+
+function base_passwordResetTokenIsValid($createdAt)
+{
+    $issuedAt = strtotime($createdAt);
+    $now = time();
+    return $issuedAt !== false
+        && $issuedAt <= $now
+        && $issuedAt >= $now - (base_passwordResetExpirationMinutes() * 60);
+}
+
 function getFriendly($string)
 {
         $string = trim($string);

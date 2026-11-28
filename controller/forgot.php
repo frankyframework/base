@@ -1,67 +1,51 @@
 <?php
 use Franky\Core\validaciones;
-use Base\model\USERS;
-use Base\entity\users as entityUser;
+use Base\model\PasswordResetTokens;
 
-$MyUser             = new USERS();
-$MyLogin = new \Franky\Core\LOGIN("users","email","1",array("status" => "1"));
+$MyLogin = new \Franky\Core\LOGIN('users', 'email', '1', ['status' => '1']);
+$email = $MyRequest->getRequest('email');
+$location = $MyRequest->url(FORGOT);
+$validation = new validaciones();
 
-$email  	= $MyRequest->getRequest('email');
-$error = false;
-
-
-$rules = array("E-mail" => array("valor" => $email,"email","required"));
-
-
-$validaciones =  new validaciones();
-$valid = $validaciones->validRules($rules);
-if(!$valid)
-{
-    $MyFlashMessage->setMsg("error",$validaciones->getMsg());
-    $error = true;
-}
-
-if($error == false)
-{
+if (!$validation->validRules(['E-mail' => ['valor' => $email, 'email', 'required']])) {
+    $MyFlashMessage->setMsg('error', $validation->getMsg());
+} else {
     $result = $MyLogin->setLogin($email, 1);
-    if($result  != LOGIN_BADLOGIN && $result != LOGIN_DBFAILURE)
-    {
-        $password	=	substr(md5(uniqid()),0,10);
-
-        $MyUserEntity    = new entityUser();
-        $MyUserEntity->setContrasena(password_hash($password,PASSWORD_DEFAULT));
-        $MyUserEntity->setId($MyLogin->getInputs('id'));
-        $result = $MyUser->save($MyUserEntity->getArrayCopy());
-
-
-        $TemplateemailModel    = new \Base\model\TemplateemailModel;
-        $TemplateemailEntity    = new \Base\entity\TemplateemailEntity;
-        $TemplateemailEntity->id(getCoreConfig('base/user/email-template-forgot'));
-        $TemplateemailModel->getData($TemplateemailEntity->getArrayCopy());
-
-
-        $registro  = $TemplateemailModel->getRows();
-        $campos =  array("email" => $email,"nombre" => (empty($MyLogin->getInputs('nombre')) ? $email : $MyLogin->getInputs('nombre')),"password" => $password, "nombre_web" => $MyRequest->getSERVER(), "url_web" => $MyRequest->getSERVER());
-
-        
-        sendEmail($campos,$registro);
-
-        $MyFlashMessage->setMsg("success",$MyMessageAlert->Message("forgot_password_confirmation"));
-        $location =$MyRequest->url(LOGIN);
-    }
-    else
-    {
-        $MyFlashMessage->setMsg("error",$MyMessageAlert->Message("email_no_register"));
-
-        $location =$MyRequest->url(FORGOT);
+    if ($result != LOGIN_BADLOGIN && $result != LOGIN_DBFAILURE) {
+        $rawToken = bin2hex(random_bytes(32));
+        $resetTokens = new PasswordResetTokens();
+        if ($resetTokens->createForUser($MyLogin->getInputs('id'), hash('sha256', $rawToken)) == REGISTRO_SUCCESS) {
+            $mailSent = false;
+            $templateModel = new \Base\model\TemplateemailModel();
+            $templateEntity = new \Base\entity\TemplateemailEntity();
+            $templateEntity->id(getCoreConfig('base/user/email-template-forgot'));
+            if ($templateModel->getData($templateEntity->getArrayCopy()) == REGISTRO_SUCCESS) {
+                $template = $templateModel->getRows();
+                $fields = [
+                    'email' => $email,
+                    'nombre' => (empty($MyLogin->getInputs('nombre')) ? $email : $MyLogin->getInputs('nombre')),
+                    'reset_url' => $MyRequest->url(RESET_PASSWORD, ['token' => $rawToken], true),
+                    'expiration_minutes' => base_passwordResetExpirationMinutes(),
+                    'nombre_web' => $MyRequest->getSERVER(),
+                    'url_web' => $MyRequest->getSERVER()
+                ];
+                $mailSent = sendEmail($fields, $template);
+            }
+            if ($mailSent) {
+                $MyFlashMessage->setMsg('success', $MyMessageAlert->Message('forgot_password_confirmation'));
+                $location = $MyRequest->url(LOGIN);
+            } else {
+                $resetTokens->deleteByHash(hash('sha256', $rawToken));
+                $MyFlashMessage->setMsg('error', $MyMessageAlert->Message('forgot_password_error'));
+            }
+        } else {
+            $MyFlashMessage->setMsg('error', $MyMessageAlert->Message('forgot_password_error'));
+        }
+    } else {
+        $MyFlashMessage->setMsg('error', $MyMessageAlert->Message('email_no_register'));
     }
 }
-else
-{
-    $location =$MyRequest->url(FORGOT);
-}
 
-$_SESSION["cookie_http_vars"] = $http_vars;
-
+$_SESSION['cookie_http_vars'] = $http_vars;
 $MyRequest->redirect($location);
 ?>
