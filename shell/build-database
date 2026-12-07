@@ -168,6 +168,21 @@ class BuildDatabase
         }
 
         $config = isset($schema['config']) ? $schema['config'] : array();
+        if (!empty($config['drop_missing_columns'])) {
+            $wantedColumns = array();
+            foreach ($attributes as $attribute) {
+                $wantedColumns[strtolower($attribute['name'])] = true;
+            }
+
+            foreach ($existing as $name => $column) {
+                if (!isset($wantedColumns[$name])) {
+                    $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).
+                        ' DROP COLUMN '.$this->quoteIdentifier($column['Field']));
+                    shellFontColor('[*] Eliminada columna obsoleta '.$table.'.'.$column['Field'], 'amarillo');
+                }
+            }
+        }
+
         if (isset($config['engine'])) {
             $this->executeSQL('ALTER TABLE '.$this->quoteIdentifier($table).' ENGINE='.$config['engine']);
         }

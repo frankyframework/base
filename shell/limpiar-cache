@@ -1,11 +1,10 @@
 <?php
 use Franky\Core\validaciones;
-use Franky\Filesystem\File;
 ini_set('memory_limit', '-1');
 
 
 $help = helpShell([
-    
+
 ]);
 
 
@@ -16,27 +15,48 @@ $no_deletes = 0;
 
 $paths = array(PROJECT_DIR."/public/cache/css/",PROJECT_DIR."/public/cache/js/");
 
-$File = new File;
+function limpiarDirectorioCache($path, &$deletes, &$no_deletes)
+{
+    if (!is_dir($path)) {
+        return;
+    }
+
+    $items = scandir($path);
+    if ($items === false) {
+        $no_deletes++;
+        shellFontColor("[error] No se pudo leer el directorio ".$path, "rojo");
+        return;
+    }
+
+    foreach ($items as $item) {
+        if ($item === "." || $item === "..") {
+            continue;
+        }
+
+        $itemPath = $path.$item;
+        if (is_dir($itemPath) && !is_link($itemPath)) {
+            limpiarDirectorioCache($itemPath."/", $deletes, $no_deletes);
+            if (@rmdir($itemPath)) {
+                shellFontColor("[success] El directorio ".$itemPath." se eliminó correctamente", "verde");
+            } else {
+                shellFontColor("[error] El directorio ".$itemPath." no se pudo eliminar", "rojo");
+                $no_deletes++;
+            }
+        } elseif (@unlink($itemPath)) {
+            shellFontColor("[success] El archivo ".$itemPath." se eliminó correctamente", "verde");
+            $deletes++;
+        } else {
+            shellFontColor("[error] El archivo ".$itemPath." no se pudo eliminar", "rojo");
+            $no_deletes++;
+        }
+    }
+}
 
 foreach($paths as $path)
 {
     if(file_exists($path))
     {
-        $files = $File->getFiles($path);
-
-        foreach($files as $file)
-        {
-            if(unlink($path."/".$file))
-            {
-                shellFontColor("[success] El archivo ".$path."/".$file." se elimino correctamente","verde")."\n";
-                $deletes++;
-            }
-            else
-            {
-                shellFontColor("[error] El archivo ".$path."/".$file." no se puedo eliminar","rojo")."\n";
-                $no_deletes++;
-            }
-        }
+        limpiarDirectorioCache($path, $deletes, $no_deletes);
     }
 }
 

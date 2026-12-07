@@ -67,7 +67,7 @@ if(getCoreConfig('base/debug/production')){
         <link rel='stylesheet' type='text/css' href="<?= $pageCss ?>" >
     <?php
     }
-    if(file_exists(PROJECT_DIR.'/'.getCss("style_extended.css"))) {
+    if(file_exists(PROJECT_DIR.'/public/'.getCss("style_extended.css"))) {
     ?>
         <link rel='stylesheet' type='text/css' href="<?= getCss("style_extended.css") ?>" >
     <?php
