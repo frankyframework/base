@@ -146,7 +146,7 @@ function contentWebP($txt) {
             return $imgTag;
         }
 
-        $originalFile = PROJECT_DIR.'/'.$schemaImg['dirname'].'/'.$schemaImg['basename'];
+        $originalFile = PROJECT_DIR.'/public/'.$schemaImg['dirname'].'/'.$schemaImg['basename'];
         if(!file_exists($originalFile)) {
             return $imgTag;
         }
