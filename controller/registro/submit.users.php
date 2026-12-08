@@ -22,7 +22,7 @@ $contrasena1	= $MyRequest->getRequest('contrasena1');
 $fecha_nacimiento	= $MyRequest->getRequest('fecha_nacimiento');
 if(empty($fecha_nacimiento))
 {
-    $fecha_nacimiento = "0000-00-00";
+    $fecha_nacimiento = null;
 }
 
 

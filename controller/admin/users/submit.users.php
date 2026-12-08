@@ -24,10 +24,10 @@ if($Tokenizer->decode($MyRequest->getRequest('id')) != false)
 $id_user = $MyUserEntity->getId();
 
 $biografia	= $MyRequest->getRequest('biografia',true,array("<br>,<a>,<p>"));
-$fecha_nacimiento	= $MyRequest->getRequest('fecha_nacimiento','0000-00-00');
+$fecha_nacimiento	= $MyRequest->getRequest('fecha_nacimiento');
 if(empty($fecha_nacimiento))
 {
-    $fecha_nacimiento = "0000-00-00";
+    $fecha_nacimiento = null;
 }
 $error = false;
 
