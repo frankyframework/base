@@ -156,7 +156,7 @@ function contentWebP($txt) {
         if($webpEnabled) {
             // WebP para escritorio
             $desktopUrl = $schemaImg['dirname'].'/'.$schemaImg['filename'].'-'.$quality.'q.webp';
-            $desktopFile = PROJECT_DIR.'/'.$desktopUrl;
+            $desktopFile = PROJECT_DIR.'/public/'.$desktopUrl;
 
             if(!file_exists($desktopFile)) {
                 try {
@@ -169,7 +169,7 @@ function contentWebP($txt) {
 
             // WebP para moviles (maximo 480px)
             $mobileUrl = $schemaImg['dirname'].'/'.$schemaImg['filename'].'-480w-'.$quality.'q.webp';
-            $mobileFile = PROJECT_DIR.'/'.$mobileUrl;
+            $mobileFile = PROJECT_DIR.'/public/'.$mobileUrl;
 
             if(!file_exists($mobileFile)) {
                 try {
@@ -199,7 +199,7 @@ function contentWebP($txt) {
         } else {
             // Version responsiva para moviles (maximo 480px) sin WebP
             $mobileUrl = $schemaImg['dirname'].'/'.$schemaImg['filename'].'-480w-'.$quality.'q.'.$schemaImg['extension'];
-            $mobileFile = PROJECT_DIR.'/'.$mobileUrl;
+            $mobileFile = PROJECT_DIR.'/public/'.$mobileUrl;
 
             if(!file_exists($mobileFile)) {
                 try {
@@ -217,7 +217,7 @@ function contentWebP($txt) {
 
             // Version redimensionada para escritorio sin convertir a WebP
             $desktopUrl = $schemaImg['dirname'].'/'.$schemaImg['filename'].'-1200w-'.$quality.'q.'.$schemaImg['extension'];
-            $desktopFile = PROJECT_DIR.'/'.$desktopUrl;
+            $desktopFile = PROJECT_DIR.'/public/'.$desktopUrl;
 
             if(!file_exists($desktopFile)) {
                 try {
